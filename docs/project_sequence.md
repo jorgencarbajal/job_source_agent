@@ -1,44 +1,47 @@
 # Project sequence
 
-What each file does and why it exists. In roughly the order the data moves.
+This file is for ultimately 
 
-The path: a LinkedIn job URL goes to `linkedin.py`, which returns the company
+A LinkedIn job URL goes to `linkedin.py`, which returns the company
 and its website. `navigator.py` then walks that website, using `browser.py` to
 render each page, `arrival.py` to score it, and `llm.py` to choose the next
 link. `pipeline.py` joins the two halves and `api.py` puts them on the web.
 
-The `benchmark/` files exist to make that measurable rather than hopeful.
+The `benchmark/` file is for the fine tuning and decision making.
 
 ## Signals
 
 The eight things `arrival.py` looks at to decide if a page is a list of open
-jobs. Counts in brackets are positives / negatives above the best cutoff, out of
-20 each, measured by `benchmark/calibrate.py`.
+jobs.
 
-**Tier 1 — are there job rows here?** These carry the score.
+**Tier 1 — are there job rows here?**
 
-| signal | split | what it detects |
-|---|---|---|
-| `count_phrase` | 17 / 0 | The page states its own job count: "204 open positions", "Jobs (448)". Pages only say that when they are showing them. |
-| `job_hrefs` | 15 / 0 | Links pointing at one specific posting (`/job/12345`, `jobid=`). Counts the rows through their destinations. |
-| `title_nouns` | 15 / 1 | Job-title words as link text (engineer, welder, custodian). Precise, but blind when a board puts the title outside the anchor. |
-| `title_text` | 19 / 3 | The same words anywhere in the page text. Rescues Oracle boards like Honeywell, where titles sit beside the links, not inside them. |
-| `locations` | 19 / 4 | "City, ST" plus Remote/Hybrid. Job rows carry a location; so do retail and civic homepages, which is where it leaks. |
+| signal | what it detects |
+|---|---|
+| `count_phrase` | The page states its own job count: "204 open positions", "Jobs (448)". |
+| `job_hrefs` | Links pointing at one specific posting (`/job/12345`, `jobid=`). Counts the rows through their destinations. |
+| `title_nouns` | Job-title words as link text (engineer, welder, custodian). |
+| `title_text` | The same words anywhere in the page text. |
+| `locations` | "City, ST" plus Remote/Hybrid. |
 
-**Tier 2 — are we in the right neighbourhood?** Small points. Break ties, never decide.
+**Tier 2 — are we in the right neighbourhood?**... less weight.
 
-| signal | split | what it detects |
-|---|---|---|
-| `title_keyword` | 19 / 1 | Job wording in the `<title>`. Says the page is jobs-related, not that jobs are on it. |
-| `url_keyword` | 17 / 1 | `/careers`, `/jobs`, `/openings` in the address. Same idea, read off the URL. |
-| `ats_host` | 8 / 0 | A known applicant tracking system. Recognises a job board, never guesses one, and cannot tell its front door from its listings. |
+| signal | what it detects |
+|---|---|
+| `title_keyword` | Job wording in the `<title>`. |
+| `url_keyword` | `/careers`, `/jobs`, `/openings` in the address. Same idea, read off the URL. |
+| `ats_host` | A known applicant tracking system. Recognises a job board, never guesses one, and cannot tell its front door from its listings. |
 
-**Dropped:** `pagination` (too rare) and `href_family`, a repeated-URL-shape
-detector (homepages have big link families too, and it duplicated `job_hrefs`).
 
-**Why two tiers.** AMETEK's LinkedIn profile points at `ametek.com/careers`, a
-careers page with no jobs on it. It scores full marks on Tier 2 and zero on Tier
-1 — exactly the page the hop loop must not stop on.
+## src/job_source_agent/models.py
+## src/job_source_agent/config.py
+## src/job_source_agent/linkedin.py
+## src/job_source_agent/browser.py
+## src/job_source_agent/arrival.py
+## src/job_source_agent/llm.py
+## src/job_source_agent/navigator.py
+## src/job_source_agent/pipeline.py
+## src/job_source_agent/api.py
 
 ## src/job_source_agent/config.py
 

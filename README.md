@@ -234,6 +234,8 @@ box needs that counter in a shared store, and the browser work moved behind a
 queue, which is the natural shape for it anyway: rendering is stateless and
 embarrassingly parallel.
 
+**Scoring system needs to change**
+
 ---
 
 ## Running it
