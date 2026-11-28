@@ -2,17 +2,17 @@
 
 ## Goal
 
-The goal is to give the agent a LinkedIn job posting and have it find the company's own job board. For example `linkedin.com/jobs/view/4456337928/` → Honeywell → honeywell.com → `careers.honeywell.com/en/sites/Honeywell/jobs`. It takes about 20 seconds and shows its reasoning at every step.
+The goal is to give the agent a LinkedIn job posting and have it find the company's own job board. For example `linkedin.com/jobs/view/4456337928/` → Honeywell → honeywell.com → `careers.honeywell.com/en/sites/Honeywell/jobs`.
 
 It works in two stages. Stage 1 figures out who the company is. A LinkedIn job page names the employer but not their website, so we make two API calls (ScrapingDog): one for the posting, one for the company profile. Stage 2 opens the company website in a real browser, looks at every link, picks the one heading toward jobs, and repeats until it finds the listings (up to 5 hops).
 
-We tried guessing the URL first (e.g. `jobs.ashbyhq.com/{company}`) but only 1 of 20 real companies were on a guessable URL. Most use Oracle HCM, Workday, iCIMS, etc. where the URL can't be worked out from the company name. So the approach is browser-first, no guessing.
+We tried guessing the URL first (e.g. `jobs.ashbyhq.com/{company}`) but only 1 of 20 real companies were on a guessable URL. Most use Oracle HCM, Workday, iCIMS, etc. where the URL can't be worked out from the company name.
 
 The hard part is knowing when to stop. Each page gets scored on 8 signals in two tiers:
 - Tier 1 (carries the score): are there actual job rows? (job counts like "204 open positions", links to single postings, job titles, "City, ST" locations)
 - Tier 2 (worth little): does the page look like a careers page? (keywords in the title/URL, known job board host)
 
-The split matters because a careers landing page with no jobs on it (like AMETEK's) scores full marks on Tier 2 and zero on Tier 1. The weights were measured with `benchmark/calibrate.py`, not guessed.
+The split matters because a careers landing page with no jobs on it (like AMETEK's) scores full marks on Tier 2 and zero on Tier 1. The weights were measured with `benchmark/calibrate.py`.
 
 Stack: Python 3.12, uv, Playwright, FastAPI, Claude Haiku 4.5, ScrapingDog. Self-hosted behind a Cloudflare Tunnel.
 
@@ -33,7 +33,7 @@ We use `uv` to manage the project.
 
 **benchmark:** is a folder for measuring the agent against 20 companies walked by hand (`ground_truth.csv`).
 
-**docs:** `project_sequence.md` explains what every file does and why.
+**docs:** `project_sequence.md` explains files.
 
 ## Pipeline (how to run)
 
@@ -79,5 +79,3 @@ Running 2 browsers at once scored better and finished faster than 4 (16/20 in 42
 - Add an `also_accept` column to the ground truth so verified equivalent URLs count as matches.
 - The daily budget lives in memory and resets on restart. Needs a shared store and a queue for anything beyond one machine.
 - Scoring system needs to change.
-
-Part 2 of the Jobnova AI Engineer take-home.
